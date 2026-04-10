@@ -2,7 +2,57 @@ import './styles/app.css';
 
 document.addEventListener('DOMContentLoaded', () => {
     initRatingStars();
+    initCommentSearch();
 });
+
+function initCommentSearch() {
+    const searchInput = document.getElementById('comment-search');
+    if (!searchInput) return;
+
+    // Also support pre-filling search from URL param for shareability
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQuery = urlParams.get('q');
+    if (initialQuery) {
+        searchInput.value = initialQuery;
+        filterAndHighlightComments(initialQuery);
+    }
+
+    searchInput.addEventListener('input', (e) => {
+        filterAndHighlightComments(e.target.value);
+    });
+}
+
+function filterAndHighlightComments(query) {
+    const comments = document.querySelectorAll('.comment-card');
+
+    comments.forEach(card => {
+        const bodyEl = card.querySelector('.comment-body');
+        const originalText = bodyEl.getAttribute('data-original') || bodyEl.textContent;
+
+        // Store original text for resetting
+        if (!bodyEl.getAttribute('data-original')) {
+            bodyEl.setAttribute('data-original', bodyEl.textContent);
+        }
+
+        if (!query) {
+            bodyEl.innerHTML = originalText;
+            card.style.display = '';
+            return;
+        }
+
+        const lowerText = originalText.toLowerCase();
+        const lowerQuery = query.toLowerCase();
+
+        if (lowerText.includes(lowerQuery)) {
+            // Highlight matching text
+            const regex = new RegExp(`(${query})`, 'gi');
+            bodyEl.innerHTML = originalText.replace(regex, '<mark>$1</mark>');
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
 
 function initRatingStars() {
     const ratingContainers = document.querySelectorAll('.rating-stars');
