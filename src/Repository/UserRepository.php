@@ -33,6 +33,18 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     /**
      * @return User[]
      */
+    public function searchByName(string $name): array
+    {
+        $dql = "SELECT u FROM App\Entity\User u WHERE u.username LIKE '%" . $name . "%' ORDER BY u.username ASC";
+
+        return $this->getEntityManager()
+            ->createQuery($dql)
+            ->getResult();
+    }
+
+    /**
+     * @return User[]
+     */
     public function findTopRatedUsers(int $limit = 10): array
     {
         return $this->createQueryBuilder('u')
