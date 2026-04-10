@@ -44,6 +44,10 @@
         <p class="login-prompt"><a href="{{ path('app_login') }}">Login</a> to leave a comment.</p>
     {% endif %}
 
+    <div class="comment-search">
+        <input type="text" id="comment-search" class="form-control" placeholder="Search comments...">
+    </div>
+
     <div class="comment-list">
         {% for comment in post.comments %}
             <div class="comment-card" id="comment-{{ comment.id }}">
